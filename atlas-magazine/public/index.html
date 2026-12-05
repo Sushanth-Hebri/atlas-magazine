@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATLAS — Destination Magazine Generator</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<title>ATLAS: Create a Travel Magazine for Any Place</title>
+<meta name="description" content="Name any country, region or city and ATLAS researches it from open sources and lays out a printable, photo-rich magazine you can save as PDF.">
+<meta name="theme-color" content="#f1ece0"><meta property="og:title" content="ATLAS: Create a Travel Magazine for Any Place"><meta property="og:description" content="Name a place. Receive a researched, beautifully laid-out magazine."><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--s:1;--fd:"Cormorant Garamond",Georgia,serif;--fb:Jost,"Helvetica Neue",Arial,sans-serif;--fl:Jost,Arial,sans-serif;--fn:var(--fd);--dw:600;--dtt:none;--dl:0;--paper:#f4efe3;--ink:#1f1d19}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -10,15 +13,87 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--f
 body.mg{background:#2b2925}
 img{display:block}a{color:inherit}
 /* landing */
-.land{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:6vw;max-width:1000px}
-.land h1{font:400 clamp(60px,12vw,150px)/.9 "Cormorant Garamond",Georgia,serif;letter-spacing:.18em;margin:0 0 .2em}
-.land p{font:italic 24px "Cormorant Garamond",Georgia,serif;color:#75705f;max-width:38ch;margin:0 0 34px}
-.sb{display:flex;border-bottom:1.5px solid #1f1d19;max-width:640px}.sb input{flex:1;font:400 28px "Cormorant Garamond",Georgia,serif;background:none;border:0;padding:10px 0;outline:0;color:#1f1d19}
-.sb button,.nav button{font:500 12px Jost,Arial,sans-serif;letter-spacing:.12em;background:#1f1d19;color:#f4efe3;border:0;padding:0 20px;cursor:pointer}
-.chips{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}.chips a{font-size:14px;color:#75705f;border:1px solid #d8d1bc;padding:3px 14px;border-radius:30px;cursor:pointer}
-.src{margin-top:26px;max-width:640px;font-size:14px;color:#75705f}.src summary{cursor:pointer;letter-spacing:.08em}
-#bar{height:3px;background:#d8d1bc;margin-top:34px;max-width:640px;display:none}#bar i{display:block;height:100%;width:0;background:#6b7240;transition:width .4s}
-#prog{margin-top:12px;font-size:14px;color:#75705f}.err{color:#9a3b2a}
+.nav button{font:500 12px Jost,Arial,sans-serif;letter-spacing:.12em;background:#1f1d19;color:#f4efe3;border:0;padding:0 20px;cursor:pointer}
+.lp{--paper:#f1ece0;--ink:#141414;--red:#e0472b;--teal:#0e4b57;--sun:#f2b134;--disp:"Bricolage Grotesque",Jost,sans-serif;font-family:Jost,"Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--ink);overflow-x:clip}
+.lp a{color:inherit}
+.lp-top{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,5vw,64px);font:500 14px Jost,sans-serif}
+.lp-top b{font:800 22px var(--disp);letter-spacing:.22em}.lp-top nav{display:flex;gap:28px}.lp-top nav a{text-decoration:none;position:relative}.lp-top nav a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .35s}.lp-top nav a:hover::after{transform:scaleX(1)}
+.lp-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,80px);align-items:center;min-height:calc(100svh - 70px);padding:10px clamp(20px,5vw,64px) 60px}
+.lp-pill{display:inline-block;font:600 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:30px;padding:6px 14px;margin-bottom:22px;animation:fu .8s both}
+.lp h1{font:800 clamp(46px,7.4vw,112px)/.93 var(--disp);letter-spacing:-.035em;margin:0 0 24px}
+.lp h1 .l{display:block;overflow:hidden;padding-bottom:.08em}.lp h1 .l>span{display:inline-block;animation:up 1s cubic-bezier(.2,.8,.2,1) both}.lp h1 .l:nth-child(2)>span{animation-delay:.12s}
+@keyframes up{from{transform:translateY(110%)}}@keyframes fu{from{opacity:0;transform:translateY(20px)}}
+.lp-word{color:var(--red);display:inline-block}.lp-word.in{animation:wd .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes wd{from{opacity:0;transform:translateY(.4em) rotate(2deg)}}
+.lp-sub{font-size:19px;max-width:44ch;margin:0 0 30px;color:#3b3a35;animation:fu .9s .35s both}
+.lp-sb{display:flex;max-width:620px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);transition:.25s;animation:fu .9s .45s both}
+.lp-sb:focus-within{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--red)}
+.lp-sb input{flex:1;min-width:0;font:500 20px Jost,sans-serif;border:0;outline:0;background:none;padding:16px 18px;color:var(--ink)}
+.lp-sb button{font:700 13px Jost,sans-serif;letter-spacing:.16em;background:var(--red);color:#fff;border:0;border-left:2.5px solid var(--ink);border-radius:0 11px 11px 0;padding:0 28px;cursor:pointer;transition:background .25s}.lp-sb button:hover{background:var(--ink)}.lp-sb button:disabled{opacity:.6;cursor:wait}
+.lp-chips{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;min-height:44px;animation:fu .9s .55s both}
+.lp-chips button{position:relative;overflow:hidden;font:500 15px Jost,sans-serif;background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:30px;padding:7px 17px;cursor:pointer;transition:.25s;animation:pop .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*60ms)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.92)}}
+.lp-chips button:hover{background:var(--ink);color:var(--paper);transform:translateY(-3px) rotate(-1.5deg)}
+.lp-chips .act{background:var(--sun)}.lp-chips .act::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--ink);animation:pg 4s linear forwards}@keyframes pg{from{width:0}to{width:100%}}
+#bar{height:5px;background:#d8d1bc;margin-top:26px;max-width:620px;border-radius:5px;overflow:hidden;display:none}#bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+#prog{margin-top:12px;font-size:15px}.lp .err{color:#b3261e;font-weight:500}
+.lp-stack{position:relative;width:100%;max-width:470px;aspect-ratio:4/5.2;margin:0 auto}
+.lp-cv{position:absolute;left:14%;top:3%;width:72%;height:94%;border-radius:6px;background:var(--teal) center/cover;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);transition:transform 1s cubic-bezier(.2,.8,.2,1),filter 1s;overflow:hidden;animation:fu 1s .5s both}
+.lp-cv::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 30%,transparent 50%,rgba(0,0,0,.72))}.lp-cv>*{position:relative}
+.lp-cv:nth-child(2){background-color:var(--red)}.lp-cv:nth-child(3){background-color:#b9822b}
+.lp-cv[data-p="0"]{transform:rotate(-3deg);z-index:3}.lp-cv[data-p="1"]{transform:translate(20%,-2%) rotate(6deg) scale(.94);z-index:2;filter:brightness(.9)}.lp-cv[data-p="2"]{transform:translate(-18%,3%) rotate(-10deg) scale(.88);z-index:1;filter:brightness(.8)}
+.lp-cv span{display:flex;justify-content:space-between;font:800 15px var(--disp);letter-spacing:.3em}.lp-cv em{font:500 12px Jost,sans-serif;letter-spacing:.2em;font-style:normal}
+.lp-cv b{font:800 clamp(34px,4.4vw,56px)/.95 var(--disp);letter-spacing:-.03em;text-shadow:0 2px 20px rgba(0,0,0,.35)}.lp-cv small{font:500 11px Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;margin-top:8px;opacity:.9}
+.lp-sec{padding:clamp(64px,9vw,120px) clamp(20px,5vw,64px);max-width:1360px;margin:auto}
+.lp-lab{font:600 12px Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--red);margin:0 0 14px}
+.lp-h2{font:800 clamp(36px,5.6vw,80px)/.98 var(--disp);letter-spacing:-.03em;margin:0 0 clamp(32px,5vw,60px);max-width:14ch}
+.lp-tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(170px,19vw,260px);gap:14px}
+.lp-t{position:relative;overflow:hidden;border-radius:8px;background:var(--teal);cursor:pointer;color:#fff}
+.lp-t:nth-child(1){grid-area:span 2/span 2}.lp-t:nth-child(6){grid-column:span 2}.lp-t:nth-child(2n){background:#b9822b}.lp-t:nth-child(3n){background:var(--red)}
+.lp-t i{position:absolute;inset:0;background:center/cover;opacity:0;transform:scale(1.001);transition:opacity .8s,transform 1.1s cubic-bezier(.2,.8,.2,1)}.lp-t i.ld{opacity:1}.lp-t:hover i{transform:scale(1.08)}
+.lp-t::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.7))}
+.lp-t b{position:absolute;z-index:1;left:18px;bottom:14px;font:800 clamp(22px,2.6vw,36px)/1 var(--disp);letter-spacing:-.02em;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.lp-t:hover b{transform:translateY(-22px)}
+.lp-t s{position:absolute;z-index:1;left:18px;bottom:12px;text-decoration:none;font:600 11px Jost,sans-serif;letter-spacing:.2em;opacity:0;transform:translateY(8px);transition:.45s}.lp-t:hover s{opacity:1;transform:none}
+.lp-how{background:var(--teal);color:var(--paper)}.lp-how .lp-lab{color:var(--sun)}
+.lp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px)}
+.lp-step b{display:block;font:800 clamp(80px,10vw,150px)/.9 var(--disp);color:var(--sun);letter-spacing:-.05em}.lp-step h3{font:800 28px var(--disp);margin:12px 0 8px;letter-spacing:-.02em}.lp-step p{margin:0;opacity:.85;font-size:17px;max-width:32ch}
+.lp-list{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,4vw,56px)}
+.lp-li{border-top:2px solid var(--ink);padding:18px 0 34px}.lp-li h3{font:800 24px var(--disp);letter-spacing:-.02em;margin:0 0 6px}.lp-li p{margin:0;color:#4a483f;font-size:16px}
+.lp-cta{background:var(--red);color:var(--ink);text-align:center}.lp-cta .lp-h2{max-width:none;margin:0 auto 28px;font-size:clamp(48px,9vw,140px)}
+.lp-cta button{font:700 13px Jost,sans-serif;letter-spacing:.18em;background:var(--ink);color:var(--paper);border:0;border-radius:40px;padding:20px 44px;cursor:pointer;transition:.3s}.lp-cta button:hover{background:var(--paper);color:var(--ink);transform:scale(1.05) rotate(-1deg)}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*100ms)}.rv.in{opacity:1;transform:none}
+.lp-ft{background:var(--ink);color:rgba(241,236,224,.72);font-size:15px}
+.lp-fg{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr;gap:36px;padding:70px clamp(20px,5vw,64px) 44px;max-width:1360px;margin:auto}
+.lp-ft h4{font:600 11px Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--sun);margin:0 0 16px}
+.lp-brand{font:800 clamp(44px,6vw,80px)/1 var(--disp);letter-spacing:.14em;color:var(--paper);margin:0 0 14px}
+.lp-ft p{margin:0 0 10px;max-width:34ch}.lp-ft a{display:block;text-decoration:none;margin-bottom:9px;width:fit-content;background:linear-gradient(var(--sun),var(--sun)) 0 100%/0 2px no-repeat;transition:background-size .35s,color .3s}.lp-ft a:hover{color:var(--sun);background-size:100% 2px}
+.lp-dev{font:800 24px/1.15 var(--disp);color:var(--paper);letter-spacing:-.01em;margin-bottom:14px}
+.lp-fb{max-width:1360px;margin:auto;padding:22px clamp(20px,5vw,64px);border-top:1px solid rgba(241,236,224,.16);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
+@media(max-width:860px){.lp-hero{grid-template-columns:1fr}.lp-stack{max-width:340px}.lp-top nav{display:none}.lp-steps,.lp-list{grid-template-columns:1fr}.lp-tiles{grid-template-columns:1fr 1fr}.lp-t:nth-child(1){grid-area:span 1/span 2}.lp-fg{grid-template-columns:1fr 1fr}.lp-sb input{font-size:17px;padding:14px}.lp-sb button{padding:0 18px}}
+@media(prefers-reduced-motion:reduce){.lp *,.lp *::before,.lp *::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* spacing refinements */
+.lp-top,.lp-hero{max-width:1360px;margin-inline:auto}
+.lp-top{padding:28px clamp(24px,6vw,80px)}
+.lp-hero{padding:24px clamp(24px,6vw,80px) clamp(72px,9vw,120px);gap:clamp(40px,6vw,96px);min-height:calc(100svh - 84px)}
+.lp-pill{padding:8px 18px;margin-bottom:30px}
+.lp h1{margin:0 0 34px;line-height:.98}.lp h1 .l{padding-bottom:.12em}
+.lp-sub{margin:0 0 42px;line-height:1.65;max-width:46ch}
+.lp-sb input{padding:18px 22px}
+.lp-chips{margin-top:34px;gap:12px}
+#bar{margin-top:34px}#prog{margin-top:16px;line-height:1.5}
+.lp-cv{padding:24px}.lp-cv small{margin-top:12px}
+.lp-sec{padding:clamp(80px,10vw,140px) clamp(24px,6vw,80px)}
+.lp-lab{margin-bottom:18px}
+.lp-h2{line-height:1.02;margin-bottom:clamp(40px,6vw,72px)}
+.lp-tiles{gap:18px}.lp-t b{left:22px;bottom:20px}.lp-t s{left:22px;bottom:18px}
+.lp-steps{gap:clamp(36px,5vw,72px)}.lp-step h3{margin:20px 0 12px}.lp-step p{line-height:1.65}
+.lp-list{gap:0 clamp(32px,5vw,72px)}.lp-li{padding:26px 0 46px}.lp-li h3{margin:0 0 12px}.lp-li p{line-height:1.65}
+.lp-cta .lp-h2{margin:0 auto 44px}.lp-cta button{padding:22px 48px}
+.lp-fg{padding:88px clamp(24px,6vw,80px) 56px;gap:48px}
+.lp-ft h4{margin:0 0 22px}.lp-ft a{margin-bottom:13px}.lp-ft p{line-height:1.7;margin-bottom:12px}
+.lp-brand{margin:0 0 22px}.lp-dev{margin-bottom:20px;line-height:1.2}
+.lp-fb{padding:28px clamp(24px,6vw,80px);line-height:1.6}
+@media(max-width:860px){.lp-top{padding-block:20px}.lp-hero{gap:56px;padding-bottom:72px}.lp-sec{padding-block:72px}.lp-fg{gap:44px 24px;padding-top:64px}.lp-li{padding:22px 0 34px}}
 .ov{position:fixed;inset:0;z-index:2000;background:rgba(35,34,30,.82);display:flex;align-items:center;justify-content:center;padding:20px}
 .ov[hidden]{display:none}.card{background:#f4efe3;max-width:520px;padding:44px;text-align:center}
 .card .tick{width:64px;height:64px;border-radius:50%;background:#6b7240;color:#fff;font-size:34px;line-height:64px;margin:0 auto 18px}
@@ -71,11 +146,23 @@ img{display:block}a{color:inherit}
 }
 </style></head><body>
 <div id="pb"></div>
-<div class="land" id="land"><h1>ATLAS</h1><p>Name a place. Receive a printable magazine, researched from open sources and laid out page by page.</p>
-<form class="sb" id="f"><input id="q" placeholder="Japan, Kyoto, Mysore, Paris…" autocomplete="off" autofocus><button>CREATE</button></form>
-<div class="chips"><a>Japan</a><a>Kyoto</a><a>Mysore</a><a>Paris</a><a>Lisbon</a><a>Hampi</a></div>
-<details class="src"><summary>PHOTO SOURCES</summary><p style="font-size:14px;font-family:Jost,Arial,sans-serif;font-style:normal;margin:8px 0 0;max-width:none">Photographs come from Wikipedia, Wikimedia Commons and Unsplash. Open licences and photographers are credited on the last page of every magazine.</p></details>
-<div id="bar"><i></i></div><div id="prog"></div></div>
+<div class="lp" id="land">
+<header class="lp-top"><b>ATLAS</b><nav><a href="#places">Destinations</a><a href="#how">How it works</a><a href="https://github.com/Sushanth-Hebri/atlas-magazine" target="_blank" rel="noopener">GitHub</a></nav></header>
+<section class="lp-hero"><div><div class="lp-pill">Free · No sign-up · 7 magazines a day</div>
+<h1><span class="l"><span>A magazine</span></span><span class="l"><span>of <span class="lp-word in" id="lpw">Kyoto</span></span></span></h1>
+<p class="lp-sub">Name any place. ATLAS researches it from open sources and lays out a photo-rich, printable magazine in minutes.</p>
+<form class="lp-sb" id="f"><input id="q" placeholder="Try “Kyoto”…" autocomplete="off" aria-label="Place name"><button>CREATE</button></form>
+<div class="lp-chips" id="chips" aria-label="Suggested places"></div><div id="bar"><i></i></div><div id="prog"></div></div>
+<div class="lp-stack" aria-hidden="true"><div class="lp-cv" data-p="0"><span>ATLAS<em class="yr"></em></span><div><b></b><small>A destination magazine</small></div></div><div class="lp-cv" data-p="1"><span>ATLAS<em class="yr"></em></span><div><b></b><small>A destination magazine</small></div></div><div class="lp-cv" data-p="2"><span>ATLAS<em class="yr"></em></span><div><b></b><small>A destination magazine</small></div></div></div></section>
+<section class="lp-sec" id="places"><p class="lp-lab rv">Destinations</p><h2 class="lp-h2 rv">Where will you go first?</h2><div class="lp-tiles" id="tiles"></div></section>
+<section class="lp-how" id="how"><div class="lp-sec"><p class="lp-lab rv">How it works</p><h2 class="lp-h2 rv">Three steps to an issue</h2><div class="lp-steps"><div class="lp-step rv" style="--d:0"><b>1</b><h3>Name a place</h3><p>Type a country, region or city. Anywhere with a Wikipedia article works.</p></div><div class="lp-step rv" style="--d:1"><b>2</b><h3>We research it</h3><p>History, facts, local language, climate, landmarks and photos from open sources.</p></div><div class="lp-step rv" style="--d:2"><b>3</b><h3>Read and print</h3><p>Flip through the issue, redesign it, edit the text, save it as a PDF.</p></div></div></div></section>
+<section class="lp-sec"><p class="lp-lab rv">Inside every issue</p><h2 class="lp-h2 rv">Made like a real magazine</h2><div class="lp-list"><div class="lp-li rv" style="--d:0"><h3>Real research</h3><p>Text from Wikipedia, facts from Wikidata: population, area, languages and a timeline.</p></div><div class="lp-li rv" style="--d:1"><h3>Credited photographs</h3><p>Wikimedia Commons and Unsplash images, with photographer and licence on the last page.</p></div><div class="lp-li rv" style="--d:2"><h3>Local-script typography</h3><p>Six type themes plus matching fonts for 20+ writing systems.</p></div><div class="lp-li rv" style="--d:0"><h3>Colour from the photo</h3><p>Each page takes its palette from the picture it carries.</p></div><div class="lp-li rv" style="--d:1"><h3>Maps and climate</h3><p>A locator map, ranked landmarks and a full year of local weather.</p></div><div class="lp-li rv" style="--d:2"><h3>Redesign in one click</h3><p>Shuffle layouts, switch typefaces, edit text, then save as PDF.</p></div></div></section>
+<section class="lp-cta"><div class="lp-sec"><h2 class="lp-h2 rv">Where to next?</h2><button class="rv" id="cta">START A MAGAZINE</button></div></section>
+<footer class="lp-ft"><div class="lp-fg"><div><div class="lp-brand">ATLAS</div><p>Name a place. Receive a printable magazine, researched from open sources and laid out page by page.</p></div>
+<div><h4>Explore</h4><a href="#places">Destinations</a><a href="#how">How it works</a><a href="#" id="top">Start a magazine</a><a href="https://github.com/Sushanth-Hebri/atlas-magazine" target="_blank" rel="noopener">Source code</a></div>
+<div><h4>Sources</h4><a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a><a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a><a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a><a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a><a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+<div><h4>Developer</h4><div class="lp-dev">Designed &amp; developed by Sushanth Hebri</div><a href="https://sushanth-hebri.onrender.com" target="_blank" rel="noopener">Portfolio</a><a href="https://github.com/Sushanth-Hebri" target="_blank" rel="noopener">GitHub</a></div></div>
+<div class="lp-fb"><span>© <span class="yr"></span> ATLAS · Built by Sushanth Hebri</span><span>Homepage photos via Wikipedia. Magazine photos are credited on their last page.</span></div></footer></div>
 <div id="mag" hidden></div>
 <div class="ov" id="ready" hidden><div class="card"><div class="tick">✓</div><h2 id="rt">Your magazine is ready</h2><p id="rs"></p><button id="rb">READ NOW</button><button class="alt" id="rd">DOWNLOAD PDF</button></div></div>
 <div id="toast"></div>
@@ -264,9 +351,29 @@ $('#rb').onclick=()=>{$('#ready').hidden=true};$('#rd').onclick=()=>{$('#ready')
 addEventListener('resize',setScale);
 addEventListener('scroll',()=>{const h=document.documentElement,s=h.scrollTop/(h.scrollHeight-h.clientHeight||1);$('#pb').style.width=s*100+'%';const ps=[...document.querySelectorAll('.pg')],c=$('#cnt');if(c&&ps.length){let k=0;ps.forEach((p,i)=>{if(p.getBoundingClientRect().top<innerHeight/2)k=i});c.textContent='Page '+(k+1)+' / '+ps.length}});
 /* ---------- landing ---------- */
-document.querySelectorAll('.chips a').forEach(a=>a.onclick=()=>{$('#q').value=a.textContent;go()});
+const lpPlaces=['Japan','Kyoto','Mysore','Paris','Lisbon','Hampi','Santorini','Marrakesh','Reykjavík','Istanbul','Machu Picchu','Prague','Varanasi','Cape Town','Bali','Venice','Petra','Jaipur','Udaipur','Iceland'],lpTiles=['Kyoto','Paris','Santorini','Marrakesh','Mysore','Reykjavík','Venice','Machu Picchu'],lpOrder=[...lpPlaces].sort(()=>Math.random()-.5),lpImg={};
+let cur=0,paused=false,busy=false;
+const lpName=k=>lpOrder[(cur+k)%lpOrder.length],lpCvs=[...document.querySelectorAll('.lp-cv')];
+function lpPaint(el,n,fade){const x=lpImg[n];if(!x)return;const im=new Image();im.onload=()=>{if(el.dataset.n!==n)return;el.style.backgroundImage=`url("${x.u}")`;if(fade)el.classList.add('ld')};im.src=x.u}
+function lpCover(c,n){c.dataset.n=n;c.querySelector('b').textContent=n;c.style.backgroundImage='';lpPaint(c,n)}
+$('#tiles').innerHTML=lpTiles.map(n=>`<div class="lp-t rv" data-go="${esc(n)}"><i data-n="${esc(n)}"></i><b>${esc(n)}</b><s>MAKE THIS MAGAZINE →</s></div>`).join('');
+$('#tiles').onclick=e=>{const t=e.target.closest('.lp-t');if(t){$('#q').value=t.dataset.go;scrollTo({top:0,behavior:'smooth'});go()}};
+function tick(first){const n=lpName(0),w=$('#lpw');w.classList.remove('in');void w.offsetWidth;w.textContent=n;w.classList.add('in');$('#q').placeholder='Try “'+n+'”…';
+ $('#chips').innerHTML=Array.from({length:6},(_,k)=>lpName(k)).map((p,k)=>`<button type="button"${k?'':' class="act"'} style="--i:${k}">${esc(p)}</button>`).join('');
+ if(!first)lpCvs.forEach(c=>{const p=(+c.dataset.p+2)%3;c.dataset.p=p;if(p===2)lpCover(c,lpName(2))})}
+lpCvs.forEach((c,k)=>lpCover(c,lpName(k)));tick(true);
+fetch('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:2,origin:'*',prop:'pageimages',piprop:'thumbnail',pithumbsize:1600,redirects:1,titles:lpPlaces.join('|')})).then(r=>r.json()).then(j=>{const q=j.query||{},to={},pg={};[...(q.normalized||[]),...(q.redirects||[])].forEach(x=>to[x.from]=x.to);(q.pages||[]).forEach(p=>pg[p.title]=p);
+ lpPlaces.forEach(n=>{let t=n;t=to[t]||t;t=to[t]||t;const p=pg[t];if(p?.thumbnail)lpImg[n]={u:p.thumbnail.source}});
+ lpCvs.forEach(c=>lpPaint(c,c.dataset.n));document.querySelectorAll('.lp-t i').forEach(i=>lpPaint(i,i.dataset.n,1))}).catch(()=>{});
+setInterval(()=>{if(paused||busy||document.hidden||$('#q').value.trim())return;cur++;tick()},4000);
+$('#chips').onmouseenter=()=>paused=true;$('#chips').onmouseleave=()=>paused=false;
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){$('#q').value=b.textContent;go()}};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const toTop=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#q').focus(),600)};$('#cta').onclick=toTop;$('#top').onclick=e=>{e.preventDefault();toTop()};
+document.querySelectorAll('.yr').forEach(e=>e.textContent=new Date().getFullYear());
 $('#f').onsubmit=e=>{e.preventDefault();go()};
-async function go(){const name=$('#q').value.trim();if(!name)return;sn=0;$('#prog').textContent='';
- try{await build(name)}catch(e){console.error(e);$('#bar').style.display='none';$('#prog').innerHTML=`<span class="err">Could not build “${esc(name)}”: ${esc(e.message)}. Try another spelling, or try again in a moment.</span>`}}
+async function go(){const name=$('#q').value.trim();if(!name||busy)return;busy=true;$('#f button').disabled=true;sn=0;$('#prog').textContent='';
+ try{await build(name)}catch(e){console.error(e);$('#bar').style.display='none';$('#prog').innerHTML=`<span class="err">Could not build “${esc(name)}”: ${esc(e.message)}. Try another spelling, or try again in a moment.</span>`}finally{busy=false;$('#f button').disabled=false}}
 if(location.hash.length>1){$('#q').value=decodeURIComponent(location.hash.slice(1));go()}
 </script></body></html>
