@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATLAS — Destination Magazine Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--s:1;--fd:"Cormorant Garamond",Georgia,serif;--fb:Jost,"Helvetica Neue",Arial,sans-serif;--fl:Jost,Arial,sans-serif;--fn:var(--fd);--dw:600;--dtt:none;--dl:0;--paper:#f4efe3;--ink:#1f1d19}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--fb)}
+body.mg{background:#2b2925}
+img{display:block}a{color:inherit}
+/* landing */
+.land{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:6vw;max-width:1000px}
+.land h1{font:400 clamp(60px,12vw,150px)/.9 "Cormorant Garamond",Georgia,serif;letter-spacing:.18em;margin:0 0 .2em}
+.land p{font:italic 24px "Cormorant Garamond",Georgia,serif;color:#75705f;max-width:38ch;margin:0 0 34px}
+.sb{display:flex;border-bottom:1.5px solid #1f1d19;max-width:640px}.sb input{flex:1;font:400 28px "Cormorant Garamond",Georgia,serif;background:none;border:0;padding:10px 0;outline:0;color:#1f1d19}
+.sb button,.nav button{font:500 12px Jost,Arial,sans-serif;letter-spacing:.12em;background:#1f1d19;color:#f4efe3;border:0;padding:0 20px;cursor:pointer}
+.chips{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}.chips a{font-size:14px;color:#75705f;border:1px solid #d8d1bc;padding:3px 14px;border-radius:30px;cursor:pointer}
+.src{margin-top:26px;max-width:640px;font-size:14px;color:#75705f}.src summary{cursor:pointer;letter-spacing:.08em}
+#bar{height:3px;background:#d8d1bc;margin-top:34px;max-width:640px;display:none}#bar i{display:block;height:100%;width:0;background:#6b7240;transition:width .4s}
+#prog{margin-top:12px;font-size:14px;color:#75705f}.err{color:#9a3b2a}
+.ov{position:fixed;inset:0;z-index:2000;background:rgba(35,34,30,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+.ov[hidden]{display:none}.card{background:#f4efe3;max-width:520px;padding:44px;text-align:center}
+.card .tick{width:64px;height:64px;border-radius:50%;background:#6b7240;color:#fff;font-size:34px;line-height:64px;margin:0 auto 18px}
+.card h2{font:400 44px/1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}.card p{color:#75705f;margin:0 0 24px}
+.card button{font:500 12px Jost,Arial,sans-serif;letter-spacing:.12em;padding:12px 22px;margin:4px;border:1px solid #1f1d19;background:#1f1d19;color:#f4efe3;cursor:pointer}.card .alt{background:none;color:#1f1d19}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f1d19;color:#f4efe3;padding:12px 22px;z-index:3000;font-size:14px;display:none;max-width:90vw;text-align:center}
+.nav{position:sticky;top:0;z-index:900;display:flex;gap:10px;align-items:center;padding:8px 16px;background:rgba(244,239,227,.97);border-bottom:1px solid #d8d1bc;font:500 12px Jost,Arial,sans-serif;white-space:nowrap;overflow-x:auto}
+.nav b{font:500 20px "Cormorant Garamond",serif;letter-spacing:.3em}.nav .sp{flex:1}.nav button{padding:8px 14px}
+#pb{position:fixed;top:0;left:0;height:3px;background:#6b7240;z-index:1000;width:0}
+/* sheets: every page is a fixed 1280x800 canvas, scaled for the screen, printed 1:1 */
+.sheetw{width:calc(1280px*var(--s));height:calc(800px*var(--s));margin:22px auto;position:relative;box-shadow:0 8px 40px rgba(0,0,0,.45)}
+.pg{--bg:#f4efe3;--fg:#1f1d19;--a:#6b7240;--ad:#4c5230;position:absolute;left:0;top:0;width:1280px;height:800px;transform:scale(var(--s));transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--fb)}
+.pg.dk{--fg:#f4efe3}
+.b{position:absolute}
+.im{overflow:hidden;background:rgba(128,128,128,.18)}.im img{width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 9px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font:400 10.5px/1.35 var(--fl);letter-spacing:.02em}
+.fo{position:absolute;left:64px;bottom:20px;font:500 10px var(--fl);letter-spacing:.18em;text-transform:uppercase;opacity:.6;z-index:20}
+.pg.wf .fo{color:#fff}
+.lab{font:600 11px/1.2 var(--fl);letter-spacing:.26em;text-transform:uppercase;color:var(--a)}
+.dsp{font-family:var(--fd);font-weight:var(--dw);text-transform:var(--dtt);letter-spacing:var(--dl);line-height:1.04;margin:0}
+.nat{font-family:var(--fn);font-weight:600;line-height:1.12;margin:0}
+.en{font:600 .27em/1.2 var(--fl);letter-spacing:.2em;text-transform:uppercase;margin-top:.6em;color:var(--a)}
+.one{white-space:nowrap}.bot{display:flex;flex-direction:column;justify-content:flex-end}.mid{display:flex;flex-direction:column;justify-content:center}
+.tx{font:400 15px/1.62 var(--fb);overflow:hidden}.tx p{margin:0 0 .85em}
+.c2{column-count:2;column-gap:36px}.c3{column-count:3;column-gap:32px}.tx p{break-inside:auto}
+.pn{font-family:var(--fd);font-style:italic;font-weight:400;color:var(--a);line-height:1}
+.it{font-style:italic}
+.pq{font-family:var(--fd);font-style:italic;font-weight:var(--dw);line-height:1.2;color:var(--a);border-left:3px solid var(--a);padding-left:22px}
+.mast{display:flex;justify-content:space-between;align-items:baseline}.mast b{font:var(--dw) 30px var(--fd);letter-spacing:.42em;text-transform:none}.mast span{font:500 11px var(--fl);letter-spacing:.2em}
+.meta{font:500 11px var(--fl);letter-spacing:.14em;text-transform:uppercase;opacity:.7}.meta a{text-decoration:none;border-bottom:1px solid currentColor}
+.tr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(128,128,128,.35);text-decoration:none;color:inherit;font-family:var(--fd);line-height:1.55}.tr b{font:500 .55em var(--fl);letter-spacing:.14em;opacity:.7}
+.stat{border-top:1.5px solid var(--fg);padding-top:10px;height:100%;overflow:hidden}.stat small{display:block;font:600 10.5px var(--fl);letter-spacing:.2em;text-transform:uppercase;opacity:.65;margin-bottom:6px}.stat div{font:italic var(--dw) 1em/1.1 var(--fd)}
+.ev{border-top:1px solid rgba(128,128,128,.5);padding-top:10px;height:100%;overflow:hidden}.ev b{font:var(--dw) 2.5em/1 var(--fd);color:var(--a);display:block;margin-bottom:.3em}.ev p{margin:0;font-size:1em;line-height:1.5}
+.lr{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-bottom:1px solid rgba(128,128,128,.4);padding:.1em 0}.lr .nat{font-size:1em}.lr span{font:600 11px var(--fl);letter-spacing:.2em;text-transform:uppercase;color:var(--a);white-space:nowrap}
+.ini{background:var(--a);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 54px var(--fd);width:100%;height:100%}
+.mk{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--ad);color:#fff;border:2px solid #fff;font:600 12px/22px var(--fl);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mk.c{background:#fff;border:3px solid var(--ad);width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapt{position:absolute;width:256px;height:256px}
+.mcr{position:absolute;right:6px;bottom:4px;font:400 9px var(--fl);background:rgba(255,255,255,.8);padding:1px 5px;color:#333}
+.nav+.sheetw{margin-top:22px}
+[contenteditable=true]{outline:1px dashed #6b7240;outline-offset:4px}
+@page{size:1280px 800px;margin:0}
+@media print{
+ :root{--s:1!important}
+ html,body{background:none!important;margin:0}
+ .nav,#pb,.ov,#toast,#land{display:none!important}
+ .sheetw{margin:0!important;box-shadow:none;break-after:page;page-break-after:always}
+ .sheetw:last-child{break-after:auto;page-break-after:auto}
+ [contenteditable=true]{outline:none}
+}
+</style></head><body>
+<div id="pb"></div>
+<div class="land" id="land"><h1>ATLAS</h1><p>Name a place. Receive a printable magazine, researched from open sources and laid out page by page.</p>
+<form class="sb" id="f"><input id="q" placeholder="Japan, Kyoto, Mysore, Paris…" autocomplete="off" autofocus><button>CREATE</button></form>
+<div class="chips"><a>Japan</a><a>Kyoto</a><a>Mysore</a><a>Paris</a><a>Lisbon</a><a>Hampi</a></div>
+<details class="src"><summary>PHOTO SOURCES</summary><p style="font-size:14px;font-family:Jost,Arial,sans-serif;font-style:normal;margin:8px 0 0;max-width:none">Photographs come from Wikipedia, Wikimedia Commons and Unsplash. Open licences and photographers are credited on the last page of every magazine.</p></details>
+<div id="bar"><i></i></div><div id="prog"></div></div>
+<div id="mag" hidden></div>
+<div class="ov" id="ready" hidden><div class="card"><div class="tick">✓</div><h2 id="rt">Your magazine is ready</h2><p id="rs"></p><button id="rb">READ NOW</button><button class="alt" id="rd">DOWNLOAD PDF</button></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const firstSent=(t,n)=>{const s=(t||'').split(/(?<=[.!?。！？])\s*/).filter(Boolean);let o='';for(const x of s){if((o+x).length>n&&o)break;o+=(o?' ':'')+x}return o||(t||'').slice(0,n)};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let D,X,seed=1,tIdx=0,STEPS=8,sn=0,LEFT=null;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',6000)};
+const step=t=>{$('#bar').style.display='block';$('#bar i').style.width=Math.min(100,++sn/STEPS*100)+'%';$('#prog').textContent=t+'…'};
+
+/* ---------- colour ---------- */
+const hx=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join(''),rg=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>{const x=rg(a),y=rg(b);return hx(x.map((v,i)=>v*(1-t)+y[i]*t))};
+const lum=h=>{const[r,g,b]=rg(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const toLum=(h,lo,hi)=>{let n=0;while(lum(h)>hi&&n++<30)h=mix(h,'#000000',.1);while(lum(h)<lo&&n++<60)h=mix(h,'#ffffff',.1);return h};
+const pal=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onerror=()=>r(null);i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data,B={};
+ for(let k=0;k<d.length;k+=4){const key=(d[k]>>5)+','+(d[k+1]>>5)+','+(d[k+2]>>5),b=B[key]||(B[key]={n:0,r:0,g:0,b:0});b.n++;b.r+=d[k];b.g+=d[k+1];b.b+=d[k+2]}
+ const L=Object.values(B).map(b=>{const R=b.r/b.n,G=b.g/b.n,Bl=b.b/b.n,mx=Math.max(R,G,Bl),mn=Math.min(R,G,Bl);return{c:[R,G,Bl],n:b.n,s:mx?(mx-mn)/mx:0,l:(R+G+Bl)/765}});
+ const dom=[...L].sort((a,b)=>b.n-a.n)[0],acc=[...L].filter(o=>o.l>.2&&o.l<.8).sort((a,b)=>b.s*Math.sqrt(b.n)-a.s*Math.sqrt(a.n))[0]||dom,dk=[...L].sort((a,b)=>a.l-b.l)[0],lt=[...L].sort((a,b)=>b.l-a.l)[0];
+ r({d:hx(dom.c),a:hx(acc.c),k:hx(dk.c),l:hx(lt.c)})}catch(e){r(null)}};i.src=u});
+const thumb=i=>i.src==='Unsplash'?i.u.replace(/([?&])w=\d+/,'$1w=120'):i.u.replace(/\/\d+px-/,'/120px-');
+
+/* ---------- typography: 6 themes, each with display + text + label faces, and a native-script face ---------- */
+const THEMES=[
+ {n:'Editorial',d:['Playfair Display','ital,wght@0,400;0,700;1,400'],b:['Source Serif 4','ital,wght@0,400;0,600;1,400'],l:['Inter','wght@500;600'],dw:700,dtt:'none',dl:'-.01em'},
+ {n:'Classic',d:['Cormorant Garamond','ital,wght@0,500;0,600;1,500'],b:['Crimson Pro','ital,wght@0,400;0,600;1,400'],l:['Jost','wght@400;500'],dw:600,dtt:'none',dl:'0'},
+ {n:'Modern',d:['DM Serif Display','ital@0;1'],b:['DM Sans','wght@400;500;700'],l:['DM Mono','wght@400;500'],dw:400,dtt:'none',dl:'-.01em'},
+ {n:'Fashion',d:['Bodoni Moda','ital,wght@0,400;0,600;1,400'],b:['Libre Franklin','wght@400;500;600'],l:['Montserrat','wght@500;600'],dw:500,dtt:'none',dl:'-.005em'},
+ {n:'Poster',d:['Abril Fatface',''],b:['Lora','ital,wght@0,400;0,600;1,400'],l:['Oswald','wght@400;500'],dw:400,dtt:'none',dl:'0'},
+ {n:'Warm',d:['Fraunces','ital,wght@0,500;0,700;1,500'],b:['Work Sans','wght@400;500'],l:['Space Grotesk','wght@500;600'],dw:600,dtt:'none',dl:'-.01em'}];
+const LOADED=new Set();
+function loadFont(name,axes){if(LOADED.has(name))return Promise.resolve();LOADED.add(name);return new Promise(res=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+name.replace(/ /g,'+')+(axes?':'+axes:'')+'&display=swap';l.onload=l.onerror=()=>res();document.head.appendChild(l);setTimeout(res,5000)})}
+const SCR=[[/[\u3040-\u30ff]/,'Noto Serif JP'],[/[\uac00-\ud7af\u1100-\u11ff]/,'Noto Serif KR'],[/[\u3400-\u9fff]/,'Noto Serif SC'],[/[\u0900-\u097f]/,'Noto Serif Devanagari'],[/[\u0c80-\u0cff]/,'Noto Serif Kannada'],[/[\u0b80-\u0bff]/,'Noto Serif Tamil'],[/[\u0c00-\u0c7f]/,'Noto Serif Telugu'],[/[\u0d00-\u0d7f]/,'Noto Serif Malayalam'],[/[\u0980-\u09ff]/,'Noto Serif Bengali'],[/[\u0a80-\u0aff]/,'Noto Serif Gujarati'],[/[\u0a00-\u0a7f]/,'Noto Serif Gurmukhi'],[/[\u0d80-\u0dff]/,'Noto Serif Sinhala'],[/[\u0600-\u06ff\u0750-\u077f]/,'Noto Naskh Arabic'],[/[\u0590-\u05ff]/,'Noto Serif Hebrew'],[/[\u0e00-\u0e7f]/,'Noto Serif Thai'],[/[\u0e80-\u0eff]/,'Noto Serif Lao'],[/[\u1780-\u17ff]/,'Noto Serif Khmer'],[/[\u1000-\u109f]/,'Noto Serif Myanmar'],[/[\u10a0-\u10ff]/,'Noto Serif Georgian'],[/[\u0530-\u058f]/,'Noto Serif Armenian'],[/[\u0370-\u03ff]/,'Noto Serif'],[/[\u0400-\u04ff]/,'Noto Serif']];
+const NATIVE=new Set();
+function scriptFont(s,code=''){for(const[re,f]of SCR){if(re.test(s)){if(f==='Noto Serif SC'){if(/^ja/.test(code))return'Noto Serif JP';if(/tw|hant|hk/i.test(code))return'Noto Serif TC'}return f}}return null}
+function needNative(strs,code){const fs=new Set();strs.filter(Boolean).forEach(s=>{const f=scriptFont(s,code);if(f)fs.add(f)});fs.forEach(f=>NATIVE.add(f));return[...fs]}
+async function ensureFonts(sample){const t=THEMES[tIdx%THEMES.length],R=document.documentElement.style;
+ R.setProperty('--fd',`"${t.d[0]}",Georgia,serif`);R.setProperty('--fb',`"${t.b[0]}",Georgia,serif`);R.setProperty('--fl',`"${t.l[0]}",Arial,sans-serif`);R.setProperty('--dw',t.dw);R.setProperty('--dtt',t.dtt);R.setProperty('--dl',t.dl);
+ R.setProperty('--fn',[...NATIVE].map(f=>`"${f}"`).join(',')+(NATIVE.size?',':'')+'var(--fd),serif');
+ const ps=[loadFont(...t.d),loadFont(...t.b),loadFont(...t.l),...[...NATIVE].map(f=>loadFont(f,'wght@400;700'))];await Promise.all(ps);
+ const ls=[`${t.dw} 40px "${t.d[0]}"`,`italic 40px "${t.d[0]}"`,`16px "${t.b[0]}"`,`600 12px "${t.l[0]}"`,...[...NATIVE].map(f=>`600 40px "${f}"`)];
+ await Promise.race([Promise.all(ls.map(l=>document.fonts.load(l,l.includes('Noto')?sample:'Abc').catch(()=>0))),sleep(5000)]);await Promise.race([document.fonts.ready,sleep(3000)])}
+
+
+/* ---------- research now happens on the server; the browser only does colour, type and layout ---------- */
+async function build(name){
+ step('Contacting the server (the first visit may take up to a minute to wake it)');
+ const r=await fetch('/api/magazine?q='+encodeURIComponent(name));
+ const ct=r.headers.get('content-type')||'';
+ if(!ct.includes('ndjson')){const j=await r.json().catch(()=>({}));throw Error(j.error||'Server error '+r.status)}
+ const reader=r.body.getReader(),dec=new TextDecoder();let buf='',res=null;
+ const handle=line=>{if(!line.trim())return;const m=JSON.parse(line);if(m.type==='step')step(m.msg);else if(m.type==='error')throw Error(m.msg);else if(m.type==='done')res=m};
+ for(;;){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){handle(buf.slice(0,i));buf=buf.slice(i+1)}}
+ handle(buf);
+ if(!res)throw Error('the connection closed before the magazine was ready, please try again');
+ const S=res.data;LEFT=res.quota;
+ step('Choosing typefaces for your language');
+ needNative(S.nat,S.code);
+ step('Colour-matching photographs');
+ const all=[S.cover,...S.places.flatMap(p=>p.im),...S.pool.slice(0,70)];await Promise.all(all.map(async i=>i.p=await pal(thumb(i))));
+ D={title:S.title,desc:S.desc,url:S.url,lat:S.lat,lon:S.lon,big:S.big,native:S.native,code:S.code,localLead:S.localLead,lead:S.lead,chap:S.chap,tl:S.tl,cover:S.cover,places:S.places,pool:S.pool,people:S.people,films:S.films,langs:S.langs,facts:S.facts,clim:S.clim,climAt:S.climAt,sample:S.nat.join('')};
+ step('Designing pages');seed=Math.floor(Math.random()*9999);tIdx=seed%THEMES.length;await show(true)}
+
+/* ---------- layout kit ---------- */
+const W=1280,H=800,M=64;
+const B=(x,y,w,h,c='',cl='',st='')=>`<div class="b ${cl}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${c}</div>`;
+const T=(x,y,w,h,c,cl='',st='',min=11)=>`<div class="b ${cl}" data-fit="${min}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;${st}">${c}</div>`;
+const capOf=i=>{const c=[i.cap,i.by&&('© '+i.by+(i.src==='Unsplash'?' / Unsplash':''))].filter(Boolean).join(' — ');return c?`<div class=cap>${esc(c)}</div>`:''};
+const IMG=(i,x,y,w,h,o={})=>i?B(x,y,w,h,`<img src="${esc(i.u)}" alt="" style="object-position:${o.pos||'center'}">${o.cap===0?'':capOf(i)}`,'im '+(o.cl||''),o.st||''):'';
+const P=a=>(a||[]).map(p=>`<p>${esc(p)}</p>`).join('');
+const KK=(o,x,y,w=500,col='')=>o.kick?T(x,y,w,20,`<div class=lab ${col?`style="color:${col}"`:''}>${esc(o.kick)}</div>`):'';
+const nameBlk=(nat,en)=>nat&&nat.toLowerCase()!==en.toLowerCase()?`<div class=nat>${esc(nat)}</div><div class=en>${esc(en)}</div>`:`<div class=dsp>${esc(en)}</div>`;
+const pull=p=>{const s=(p||[]).join(' ').split(/(?<=[.!?])\s+/),c=s.filter(x=>x.length>=55&&x.length<=230).sort((a,b)=>Math.abs(a.length-135)-Math.abs(b.length-135))[0];if(c)return c;const f=s[0]||'';return f.length<=170?f:f.slice(0,170).replace(/[\s,;:.\-–]+\S*$/,'')+'…'};
+const pad=n=>String(n).padStart(2,'0');
+const LAY={},def=(k,slots,fn,o={})=>LAY[k]={slots,fn,...o};
+const mast=col=>T(M,34,W-2*M,34,`<div class=mast style="color:${col}"><b>ATLAS</b><span>THE DESTINATION EDITION · ${new Date().getFullYear()}</span></div>`);
+const credit=(i,col)=>i&&(i.by||i.cap)?T(M,H-50,W-2*M,26,`<div class=meta style="text-align:right;color:${col};opacity:.8">${esc([i.cap,i.by&&'Photo © '+i.by+(i.src==='Unsplash'?' / Unsplash':'')].filter(Boolean).join(' — '))}</div>`):'';
+const natMain=(x,y,w,h,fs,col)=>{const n=D.native&&D.native!==D.title;return T(x,y,w,h,`<div class="${n?'nat':'dsp'} one" style="color:${col}">${esc(n?D.native:D.title)}</div>`,'bot',`font-size:${fs}px`,34)};
+const engLine=(x,y,w,h,fs,col)=>{const n=D.native&&D.native!==D.title;return T(x,y,w,h,`<div class="dsp it" style="font-weight:400;color:${col}">${n?esc(D.title)+' — ':''}${esc(D.desc||'')}</div>`,'',`font-size:${fs}px`,16)};
+
+/* covers */
+def('cover1',[1.6],o=>IMG(o.im[0],0,0,W,H,{cap:0})+B(0,0,W,H,'','','background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 38%,rgba(0,0,0,.8))')+mast('#fff')+natMain(M,H-330,W-2*M,210,170,'#fff')+engLine(M,H-106,W-2*M,56,34,'#fff')+credit(o.im[0],'#fff'),{dk:1,nofo:1,wf:1});
+def('cover2',[.85],o=>B(0,0,640,H,'','','background:var(--ad)')+IMG(o.im[0],640,0,640,H,{cap:0})+T(M,34,520,34,`<div class=mast style="color:#fff"><b>ATLAS</b></div>`)+natMain(M,250,520,260,130,'#fff')+engLine(M,530,520,150,34,'#fff')+T(M,H-60,520,24,`<div class=meta style="color:#fff">THE DESTINATION EDITION · ${new Date().getFullYear()}</div>`)+credit(o.im[0],'#fff'),{dk:1,nofo:1,wf:1});
+def('cover3',[1.6],o=>mast('var(--fg)')+IMG(o.im[0],M,92,W-2*M,452,{cap:0})+natMain(M,556,W-2*M,150,128,'var(--fg)')+engLine(M,712,W-2*M,50,26,'var(--a)'),{nofo:1});
+/* contents */
+def('toc',[.7],(o,Pg)=>{const im=o.im[0],w=im?680:1152,rows=Pg.map((q,i)=>q.toc?`<a class=tr href="#p${i+1}"><span>${esc(typeof q.toc=='string'?q.toc:q.t)}</span><b>${pad(i+1)}</b></a>`:'').join('');
+ return IMG(im,760,0,520,H)+T(M,60,w,20,'<div class=lab>In this issue</div>')+T(M,84,w,86,'<div class=dsp>Contents</div>','','font-size:68px',40)+T(M,186,w,560,rows,'','font-size:22px',12)},{opt:1});
+/* introduction: local language first */
+def('intro',[.72],o=>{const im=o.im[0],w=im?700:1152,hasL=!!D.localLead;
+ return IMG(im,800,0,480,H)+T(M,60,w,20,'<div class=lab>Introduction</div>')+T(M,86,w,70,`<div class=dsp>${esc(D.native&&D.native!==D.title?D.native:D.title)}</div>`,'',`font-size:50px;${D.native?'font-family:var(--fn);font-weight:600':''}`,28)
+ +(hasL?T(M,168,w,214,`<div class=nat style="font-weight:400">${esc(D.localLead)}</div>`,'',`font-size:21px;line-height:1.6`,13)+T(M,404,w,320,`<div class=tx>${P(D.lead)}</div>`,'',`font-size:15px`,11.5):T(M,172,w,550,`<div class="tx ${im?'':'c2'}">${P(D.lead)}</div>`,'','font-size:17px',12))},{opt:1});
+/* map */
+function staticMap(pts,w,h){const l2y=(la,z)=>(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*2**z*256,l2x=(lo,z)=>(lo+180)/360*2**z*256;
+ let z=14;for(;z>1;z--){const xs=pts.map(p=>l2x(p[1],z)),ys=pts.map(p=>l2y(p[0],z));if(Math.max(...xs)-Math.min(...xs)<w-110&&Math.max(...ys)-Math.min(...ys)<h-110)break}
+ const xs=pts.map(p=>l2x(p[1],z)),ys=pts.map(p=>l2y(p[0],z)),ox=(Math.max(...xs)+Math.min(...xs))/2-w/2,oy=(Math.max(...ys)+Math.min(...ys))/2-h/2,n=2**z,t=[];
+ for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+w)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+h)/256);ty++){if(ty<0||ty>=n)continue;const x=((tx%n)+n)%n;t.push(`<img class=mapt src="https://${'abc'[(x+ty)%3]}.basemaps.cartocdn.com/light_all/${z}/${x}/${ty}@2x.png" style="left:${tx*256-ox}px;top:${ty*256-oy}px" alt="">`)}
+ return{tiles:t.join(''),px:p=>[l2x(p[1],z)-ox,l2y(p[0],z)-oy]}}
+def('map',[],o=>{const mw=740,mh=632,pts=[[D.lat,D.lon],...D.places.map(p=>[p.lat,p.lon])],m=staticMap(pts,mw,mh);
+ const mk=D.places.map((p,i)=>{const[x,y]=m.px([p.lat,p.lon]);return`<div class=mk style="left:${x}px;top:${y}px">${i+1}</div>`}).join(''),[cx,cy]=m.px([D.lat,D.lon]);
+ const list=D.places.map((p,i)=>`<div style="display:flex;gap:12px;align-items:baseline;border-bottom:1px solid rgba(128,128,128,.35);padding:.3em 0"><b style="font:600 .62em var(--fl);color:var(--a);width:1.6em">${pad(i+1)}</b><div style="flex:1"><div class=nat style="font-size:1em;font-weight:500">${esc(p.native&&p.native!==p.title?p.native:p.title)}</div>${p.native&&p.native!==p.title?`<div style="font:500 .52em var(--fl);letter-spacing:.14em;text-transform:uppercase;opacity:.7">${esc(p.title)}</div>`:''}</div></div>`).join('');
+ return T(M,56,600,20,'<div class=lab>Geography</div>')+B(M,84,mw,mh,m.tiles+mk+`<div class="mk c" style="left:${cx}px;top:${cy}px"></div><div class=mcr>© OpenStreetMap contributors © CARTO</div>`,'im','position:absolute;border:1px solid rgba(128,128,128,.5)')+T(840,56,376,60,'<div class=dsp>Where it sits</div>','','font-size:44px',26)+T(840,128,376,600,list,'','font-size:20px',11)});
+/* facts */
+def('facts',[.75],o=>{const im=o.im[0],f=D.facts.slice(0,8),cols=2,gw=im?340:360,gap=26,x0=M,rows=Math.ceil(f.length/cols),rh=Math.min(150,Math.floor((560-(rows-1)*20)/rows));
+ const tiles=f.map((g,i)=>T(x0+(i%cols)*(gw+gap),160+Math.floor(i/cols)*(rh+20),gw,rh,`<div class=stat><small>${esc(g[0])}</small><div>${esc(g[1])}</div></div>`,'','font-size:40px',16)).join('');
+ return IMG(im,820,0,460,H)+T(M,56,600,20,'<div class=lab>Facts</div>')+T(M,80,700,70,'<div class=dsp>The essentials</div>','','font-size:54px',30)+tiles},{opt:1});
+/* places */
+const metaL=p=>`<div class=meta>${p.lat.toFixed(3)}°, ${p.lon.toFixed(3)}° · <a href="${esc(p.url)}">Wikipedia</a></div>`;
+const locLine=p=>p.local?`<div class=nat style="font-weight:400;font-style:italic;opacity:.85;font-size:15px;line-height:1.5;margin-bottom:.8em">${esc(p.local)}</div>`:'';
+const placeBody=(o,x,y,w,h,ex)=>{const p=o.pl;return T(x,y,w,h,locLine(p)+`<div class=tx style="overflow:visible">${P([ex||p.extract])}</div>`,'','font-size:15px',11.5)};
+def('pA',[.875],o=>{const p=o.pl;return IMG(o.im[0],0,0,700,H)+T(764,52,200,100,`<div class=pn>${pad(o.n)}</div>`,'','font-size:92px')+T(764,160,452,140,nameBlk(p.native,p.title),'bot','font-size:48px',26)+placeBody(o,764,320,452,368)+T(764,712,452,24,metaL(p))},{});
+def('pB',[.875],o=>{const p=o.pl;return IMG(o.im[0],580,0,700,H)+T(64,52,200,100,`<div class=pn>${pad(o.n)}</div>`,'','font-size:92px')+T(64,160,452,140,nameBlk(p.native,p.title),'bot','font-size:48px',26)+placeBody(o,64,320,452,368)+T(64,712,452,24,metaL(p))},{});
+def('pC',[1.6],o=>{const p=o.pl;return IMG(o.im[0],0,0,W,H)+B(0,0,W,H,'','','background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 60%)')+B(M,H-370,520,310,'','','background:var(--bg);opacity:.96')+T(M+28,H-348,120,50,`<div class=pn>${pad(o.n)}</div>`,'','font-size:46px')+T(M+28,H-296,464,70,nameBlk(p.native,p.title),'bot','font-size:34px',20)+T(M+28,H-212,464,128,`<div class=tx style="overflow:visible">${P([firstSent(p.extract,260)])}</div>`,'','font-size:14.5px',11)+T(M+28,H-72,464,20,metaL(p))},{wf:1});
+def('pD',[1.9],o=>{const p=o.pl;return IMG(o.im[0],0,0,W,420)+T(M,444,150,60,`<div class=pn>${pad(o.n)}</div>`,'','font-size:62px')+T(M,516,420,150,nameBlk(p.native,p.title),'','font-size:44px',24)+T(M,700,420,24,metaL(p))+T(520,452,696,260,locLine(p)+`<div class="tx c2" style="overflow:visible">${P([p.extract])}</div>`,'','font-size:15px',11.5)},{});
+def('pE',[1.1,1.1,1.1],o=>{const p=o.pl,w=372,g=18;return[0,1,2].map(k=>IMG(o.im[k],M+k*(w+g),56,w,372)).join('')+T(M,454,150,60,`<div class=pn>${pad(o.n)}</div>`,'','font-size:62px')+T(M,520,420,150,nameBlk(p.native,p.title),'','font-size:42px',24)+T(M,700,420,24,metaL(p))+T(530,456,686,270,locLine(p)+`<div class="tx c2" style="overflow:visible">${P([p.extract])}</div>`,'','font-size:15px',11.5)},{});
+/* galleries */
+const gt=o=>T(0,0,10,10,'');
+def('g2',[.95,.78],o=>IMG(o.im[0],0,0,760,H)+IMG(o.im[1],812,64,404,540)+T(812,630,404,110,`<div class=lab>Gallery</div><div class=dsp style="font-size:1em;margin-top:.3em">${esc(o.t)}</div>`,'','font-size:34px',20),{});
+def('g3',[.72,1.9,1.3,1.3],o=>IMG(o.im[0],0,0,540,H)+IMG(o.im[1],590,56,626,320)+T(590,396,626,84,`<div class=lab>Gallery</div><div class=dsp style="font-size:1em;margin-top:.3em">${esc(o.t)}</div>`,'','font-size:34px',20)+IMG(o.im[2],590,490,303,250)+IMG(o.im[3],913,490,303,250),{});
+def('g4',[1.6,1.6,1.07,1.07],o=>IMG(o.im[0],0,0,640,400)+IMG(o.im[1],640,0,640,400)+IMG(o.im[2],0,400,427,400)+IMG(o.im[3],427,400,426,400)+B(853,400,427,400,'','','background:var(--ad)')+T(889,436,355,328,`<div class=lab style="color:#fff">Gallery</div><div class=dsp style="margin-top:.4em;color:#fff">${esc(o.t)}</div>`,'mid','font-size:40px',22),{dk:1,wf:1});
+def('gFull',[1.6],o=>IMG(o.im[0],0,0,W,H)+B(0,0,W,H,'','','background:linear-gradient(transparent 45%,rgba(0,0,0,.72))')+T(M,H-250,W-2*M,170,`<div class=lab style="color:#fff">Gallery</div><div class="dsp it" style="margin-top:.25em;color:#fff;font-weight:400">${esc(o.t)}</div>`,'bot','font-size:84px',36),{dk:1,wf:1});
+def('gStrip',[.72,.72,.72],o=>T(M,52,W-2*M,70,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:48px',26)+[0,1,2].map(k=>IMG(o.im[k],M+k*396,138,360,600)).join(''),{});
+/* chapters */
+def('cA',[.78],o=>KK(o,M,60)+T(M,86,620,120,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:56px',30)+T(M,222,620,510,`<div class="tx c2" style="overflow:visible">${P(o.p)}</div>`,'','font-size:15px',11.5)+IMG(o.im[0],740,0,540,H),{});
+def('cB',[],o=>KK(o,M,60)+T(M,88,420,260,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:60px',30)+T(M,380,400,330,`<div class=pq>${esc(pull(o.p))}</div>`,'','font-size:26px',16)+T(530,92,686,640,`<div class="tx c2" style="overflow:visible">${P(o.p)}</div>`,'','font-size:15px',11.5),{});
+def('cC',[4.2],o=>IMG(o.im[0],0,0,W,290)+KK(o,M,316)+T(M,340,W-2*M,84,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:50px',28)+T(M,436,W-2*M,300,`<div class="tx c3" style="overflow:visible">${P(o.p)}</div>`,'','font-size:14.5px',11.5),{});
+def('quote',[1.6],o=>IMG(o.im[0],0,0,W,H,{cap:0})+B(0,0,W,H,'','','background:rgba(10,9,7,.58)')+T(130,120,1020,560,`<div style="font:400 150px/.6 var(--fd);color:var(--a);filter:brightness(1.6)">“</div><div class="dsp it" style="color:#fff;font-weight:400;margin-top:.35em">${esc(o.t)}</div>`,'mid','font-size:50px',24)+credit(o.im[0],'#fff'),{dk:1,wf:1});
+/* timeline, languages, people, films, climate */
+def('tl',[],o=>KK(o,M,56)+T(M,80,W-2*M,80,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:56px',30)+(()=>{const rows=Math.ceil(D.tl.length/2),rh=Math.min(160,Math.floor(520/rows));return D.tl.map((t,i)=>T(M+(i%2)*(556+40),190+Math.floor(i/2)*(rh+12),556,rh,`<div class=ev><b>${t[0]}</b><p>${esc(t[1])}</p></div>`,'',`font-size:${rh>130?18:16}px`,12)).join('')})()+T(M,H-52,600,20,'<div class=meta>Drawn from the Wikipedia article; verify dates before citing.</div>'),{});
+def('lang',[.7],o=>{const im=o.im[0],w=im?720:1152,n=D.langs.length,fs=n<=1?120:n==2?92:n<=4?68:50,top=D.native&&D.native!==D.title?`<div class=lab style="margin-bottom:8px">The place, in its own words</div><div class=nat style="font-size:1em">${esc(D.native)}</div>`:'';return IMG(im,860,0,420,H)+KK(o,M,60)+T(M,86,w,70,'<div class=dsp>Languages</div>','','font-size:54px',30)+(top?T(M,180,w,200,top,'bot','font-size:132px',48):'')+T(M,top?400:180,w,top?300:520,D.langs.map(l=>`<div class=lr><div class=nat>${esc(l.nat||l.en)}</div><span>${l.nat&&l.nat!==l.en?esc(l.en):''}</span></div>`).join(''),top?'':'mid',`font-size:${top?Math.min(fs,64):fs}px`,20)+T(M,H-66,w,24,'<div class=meta>Official languages of the region (Wikidata). Everyday speech is richer than any list.</div>')},{opt:1});
+def('ppl',[],o=>{const list=D.people.slice(0,8),n=list.length,cols=4,cw=(W-2*M)/cols;return KK(o,M,56)+T(M,80,W-2*M,80,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:56px',30)+list.map((p,i)=>{const x=M+(i%cols)*cw,y=190+Math.floor(i/cols)*270;return B(x,y,150,150,p.im?`<img src="${esc(p.im)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<div class=ini>${esc(p.n[0])}</div>`)+T(x,y+164,cw-24,90,`<div class=dsp style="font-size:1em">${esc(p.n)}</div><div style="font-size:.6em;opacity:.75;margin-top:.3em;font-family:var(--fb)">${esc(p.d)}</div>`,'','font-size:22px',12)}).join('')},{});
+def('films',[],o=>{const f=D.films.slice(0,12),pos=f.filter(x=>x.im).slice(0,6);
+ if(pos.length>=4){const cw=(W-2*M-5*18)/6;return KK(o,M,56)+T(M,80,W-2*M,80,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:56px',30)+pos.map((x,i)=>B(M+i*(cw+18),190,cw,cw*1.5,`<img src="${esc(x.im)}" alt="" style="width:100%;height:100%;object-fit:cover">`,'im')+T(M+i*(cw+18),190+cw*1.5+10,cw,70,`<div class=dsp style="font-size:1em">${esc(x.n)}</div><div style="font-size:.7em;opacity:.7">${esc(x.y||'')}</div>`,'','font-size:17px',11)).join('')}
+ return KK(o,M,56)+T(M,80,W-2*M,80,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:56px',30)+T(M,190,W-2*M,540,`<div class=c2>${f.map(x=>`<div class=dsp style="font-weight:400;border-bottom:1px solid rgba(128,128,128,.4);padding:.1em 0;break-inside:avoid">${esc(x.n)} <span style="color:var(--a);font-size:.6em;font-style:italic">${x.y||''}</span></div>`).join('')}</div>`,'','font-size:30px',16)},{});
+const mn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+def('clim',[],o=>{const c=D.clim,w=740,h=440,l=44,b=34,mw=(w-l)/12,mr=Math.max(...c.M.map(m=>m.r),1),t0=Math.min(...c.M.map(m=>m.lo))-3,t1=Math.max(...c.M.map(m=>m.hi))+3,ty=t=>h-b-(t-t0)/(t1-t0)*(h-b-30),ln=k=>c.M.map((m,i)=>`${i?'L':'M'}${l+i*mw+mw/2},${ty(m[k])}`).join(''),
+ wet=c.M.findIndex(m=>m.r==Math.max(...c.M.map(x=>x.r))),dry=c.M.findIndex(m=>m.r==Math.min(...c.M.map(x=>x.r))),avgHi=c.M.reduce((a,m)=>a+m.hi,0)/12,avgLo=c.M.reduce((a,m)=>a+m.lo,0)/12,tot=c.M.reduce((a,m)=>a+m.r,0);
+ const svg=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="font-family:var(--fl)">${[0,.5,1].map(f=>`<line x1="${l}" x2="${w}" y1="${h-b-f*(h-b-30)}" y2="${h-b-f*(h-b-30)}" stroke="currentColor" opacity=".15"/><text x="${l-8}" y="${h-b-f*(h-b-30)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${Math.round(t0+f*(t1-t0))}°</text>`).join('')}${c.M.map((m,i)=>{const hh=m.r/mr*(h-b-30);return`<rect x="${l+i*mw+10}" y="${h-b-hh}" width="${mw-20}" height="${hh}" fill="var(--a)" opacity=".38"/><text x="${l+i*mw+mw/2}" y="${h-12}" text-anchor="middle" font-size="12" fill="currentColor">${'JFMAMJJASOND'[i]}</text><text x="${l+i*mw+mw/2}" y="${h-b-hh-5}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".75">${Math.round(m.r)}</text>`}).join('')}<path d="${ln('hi')}" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="${ln('lo')}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>${c.M.map((m,i)=>`<circle cx="${l+i*mw+mw/2}" cy="${ty(m.hi)}" r="3.4" fill="currentColor"/>`).join('')}</svg>`;
+ return KK(o,M,56)+T(M,80,W-2*M,80,`<div class=dsp>Rain and temperature${D.climAt?' in '+esc(D.climAt):''}, ${c.y}</div>`,'','font-size:46px',26)+B(M,176,w,h,svg)+T(M+w+60,190,W-2*M-w-60,430,`<div class=tx style="font-size:1em"><p><b>${Math.round(avgHi)}°C</b> average high<br><b>${Math.round(avgLo)}°C</b> average low<br><b>${Math.round(tot)} mm</b> rain in the year</p><p>Wettest month: <b>${mn[wet]}</b> (${Math.round(c.M[wet].r)} mm). Driest: <b>${mn[dry]}</b> (${Math.round(c.M[dry].r)} mm).</p><p style="opacity:.75">Bars show monthly rain (mm), the solid line the average daily high, the dashed line the average low.</p></div>`,'','font-size:17px',12)+T(M,H-52,700,20,`<div class=meta>Open-Meteo historical data, ${c.y}${D.climAt?'':' · at the destination’s coordinates'}</div>`)},{});
+def('end',[],o=>{const seen=new Set(),L=[];o.credits.forEach(i=>{const k=(i.by||'')+'|'+i.src;if(seen.has(k))return;seen.add(k);L.push(`<div style="break-inside:avoid;margin-bottom:.5em"><b style="font-weight:600">${esc(i.by||'Unknown author')}</b><br><span style="opacity:.7">${esc(i.src)}${i.lic?' · '+esc(i.lic):''}</span></div>`)});
+ return KK(o,M,56)+T(M,80,500,80,`<div class=dsp>${esc(o.t)}</div>`,'','font-size:56px',30)+T(M,190,380,520,`<div class=tx><p>Text: Wikipedia (CC BY-SA 4.0), <a href="${esc(D.url)}">${esc(D.title)}</a>, and the article of each place featured.</p><p>Facts, names in the local language, people, films and languages: Wikidata (CC0).</p><p>Photographs: Wikimedia Commons and Wikipedia contributors${L.some(x=>x.includes('Unsplash'))?', and Unsplash photographers':''}, each under the licence shown.</p><p>Map: © OpenStreetMap contributors, © CARTO. Weather: Open-Meteo.</p><p>Typography: Google Fonts (open licences). Colour grading and page layout are generated by ATLAS from the colours of each photograph.</p></div>`,'','font-size:14px',11)+T(500,190,716,540,`<div class=lab style="margin-bottom:10px">Photographs</div><div class=tx style="column-count:3;column-gap:28px;font-size:1em;line-height:1.35;overflow:visible">${L.join('')}</div>`,'','font-size:11.5px',8)},{});
+
+/* ---------- page plan: every photo is allocated with a purpose; nothing is filled at random ---------- */
+function plan(){const r=X.r,used=new Set();
+ const bag=a=>{let b=[],l;return()=>{if(!b.length){b=[...a].sort(()=>r()-.5);if(b[0]===l&&b.length>1)b.push(b.shift())}return l=b.shift()}};
+ const left=()=>D.pool.filter(i=>!used.has(i.u)).length;
+ const take=ar=>{const c=D.pool.filter(i=>!used.has(i.u)).slice(0,16);if(!c.length)return null;let best=null,bs=1e9;c.forEach((i,k)=>{const s=Math.abs(Math.log(i.ar/ar))+k*.05;if(s<bs){bs=s;best=i}});used.add(best.u);return best};
+ const Pg=[],add=(k,o={})=>{const L=LAY[k],im=[...(o.im||[])],need=L.slots.length-im.length;if(need>0&&left()<need&&!L.opt)return false;for(let j=im.length;j<L.slots.length;j++){const t=take(L.slots[j]);if(!t)break;im.push(t)}Pg.push({...o,k,im});return true};
+ const cap=()=>X.pick([`Frames of ${D.title}`,`${D.title}, in colour`,`Looking around ${D.title}`,`Light on ${D.title}`,`Scenes from ${D.title}`]);
+ const gal=bag(['g2','g3','g4','gFull','gStrip']),addGal=()=>{for(let n=0;n<5;n++)if(add(gal(),{t:cap()}))return true;return false};
+ used.add(D.cover.u);D.places.forEach(p=>p.im.forEach(i=>used.add(i.u)));
+ const cv=D.cover.ar>=1.45?X.pick(['cover1','cover1','cover3']):'cover2';add(cv,{im:[D.cover]});
+ add('toc',{t:'Contents'});add('intro',{toc:'Introduction'});if(D.places.length)add('map',{toc:'Where it sits'});add('facts',{toc:'The essentials'});
+ let prev='';
+ D.places.forEach((p,i)=>{const a=p.im[0].ar;let opts=a<1.05?['pA','pB']:a>1.55?['pC','pD']:['pA','pB','pC','pD'];if(p.extras.filter(e=>!used.has(e.u)).length>=2&&a>=.9)opts=[...opts,'pE','pE'];opts=opts.filter(k=>k!==prev);const k=opts[Math.floor(r()*opts.length)]||'pA';prev=k;
+  const ex=p.extras.filter(e=>!used.has(e.u)).slice(0,2),im=k==='pE'?[p.im[0],...ex]:[p.im[0]];im.forEach(x=>used.add(x.u));
+  Pg.push({k,pl:p,n:i+1,t:p.title,im,toc:i?0:'Places to discover'});if(i%2&&i<D.places.length-1&&left()>=4)addGal()});
+ const cb=bag(['cA','cB','cC']);
+ D.chap.forEach((s,i)=>{let k=cb();if(left()<1&&k!=='cB')k='cB';add(k,{t:s.n,kick:'Chapter',p:s.p,toc:1});if(i===0&&left()>=1)add('quote',{t:pull(s.p)});if(i%2===1&&left()>=4)addGal()});
+ if(left()>=4&&Pg.length<34)addGal();
+ if(D.tl.length>=4)add('tl',{t:'Dates the place remembers',kick:'History & heritage',toc:1});
+ if(D.langs.length)add('lang',{kick:'The languages',toc:1});
+ if(D.people.length>=3)add('ppl',{t:'Born here',kick:'People',toc:1});
+ if(D.films.length>=3)add('films',{t:'On screen',kick:'Films & shows',toc:1});
+ if(D.clim)add('clim',{kick:'Climate',toc:'Climate'});
+ Pg.push({k:'end',t:'Credits',kick:'Closing pages',toc:1,im:[],credits:[D.cover,...Pg.flatMap(p=>p.im),...D.places.flatMap(p=>p.im)].filter(Boolean)});return Pg}
+
+/* ---------- render, fit, export ---------- */
+function th(p,dk){const A=D.cover.p?.a||'#6b7240';let a=dk?toLum(mix(A,'#ffffff',.25),.55,1):toLum(A,0,.2);const ad=toLum(A,0,.14);const bg=dk?(p?mix(p.k,'#14120f',.5):'#201e1a'):(p?mix(p.l,'#f4efe3',.82):'#f4efe3');return`--a:${a};--ad:${ad};--bg:${bg};`}
+function fitAll(){document.querySelectorAll('[data-fit]').forEach(el=>{const min=+el.dataset.fit||11;let fs=parseFloat(getComputedStyle(el).fontSize);const over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1;let n=0;
+ while(over()&&fs>min&&n++<90){fs*=.965;el.style.fontSize=fs.toFixed(2)+'px'}
+ let g=0;while(over()&&g++<250){const ps=el.querySelectorAll('.tx p'),last=ps[ps.length-1];if(!last)break;const t=last.textContent;if(t.length<=24||(ps.length>1&&t.length<45)){last.remove();continue}last.textContent=t.slice(0,t.length-Math.ceil(t.length*.07)).replace(/[\s,;:.\-–]+\S*$/,'')+'…'}})}
+function setScale(){document.documentElement.style.setProperty('--s',Math.min(1,(innerWidth-24)/W).toFixed(4))}
+async function render(){X=ctx();const Pg=plan();await ensureFonts(D.sample||'');
+ $('#mag').innerHTML=`<div class=nav><b>ATLAS</b><span id=cnt></span><span class=sp></span><button id=rd2>REDESIGN</button><button id=ty>TYPE · ${THEMES[tIdx%THEMES.length].n.toUpperCase()}</button><button id=dl>DOWNLOAD PDF</button><button id=ed>EDIT TEXT</button><button id=nw>NEW</button></div>`+
+  Pg.map((o,i)=>{const L=LAY[o.k],dk=!!L.dk;return`<div class=sheetw id=p${i+1}><section class="pg ${o.k} ${dk?'dk':''} ${L.wf?'wf':''}" style="${th(o.im[0]?.p,dk)}">${L.fn(o,Pg)}${L.nofo?'':`<span class=fo>${i+1} · ${esc(D.title)}</span>`}</section></div>`}).join('');
+ setScale();$('#rd2').onclick=async()=>{seed++;await render();scrollTo(0,0);toast('New design: '+document.querySelectorAll('.pg').length+' pages')};
+ $('#ty').onclick=async()=>{tIdx++;await render();toast('Typography: '+THEMES[tIdx%THEMES.length].n)};
+ $('#dl').onclick=download;$('#nw').onclick=()=>location.reload();let on=false;$('#ed').onclick=()=>{on=!on;document.querySelectorAll('.tx,.nat,.dsp,.pq').forEach(e=>e.contentEditable=on);$('#ed').textContent=on?'DONE':'EDIT TEXT'};
+ await Promise.all([...document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,8000)})));fitAll();$('#cnt').textContent='Page 1 / '+Pg.length;return Pg.length}
+function ctx(){return{r:rng(seed),pick:a=>a[Math.floor(X.r()*a.length)]}}
+async function show(fresh){$('#land').hidden=true;$('#mag').hidden=false;document.body.classList.add('mg');const n=await render();document.title=D.title+' — ATLAS';scrollTo(0,0);
+ if(fresh){$('#rt').textContent='Your '+D.title+' magazine is ready';$('#rs').textContent=n+' pages · '+(D.places.length)+' places · photographs credited on the last page'+(LEFT?' · '+LEFT.remaining+' of '+LEFT.limit+' magazines left today':'');$('#ready').hidden=false}}
+function download(){toast('In the print window choose “Save as PDF” as the destination. Pages are sized 1280×800, so margins stay at None.');setTimeout(()=>print(),700)}
+$('#rb').onclick=()=>{$('#ready').hidden=true};$('#rd').onclick=()=>{$('#ready').hidden=true;download()};
+addEventListener('resize',setScale);
+addEventListener('scroll',()=>{const h=document.documentElement,s=h.scrollTop/(h.scrollHeight-h.clientHeight||1);$('#pb').style.width=s*100+'%';const ps=[...document.querySelectorAll('.pg')],c=$('#cnt');if(c&&ps.length){let k=0;ps.forEach((p,i)=>{if(p.getBoundingClientRect().top<innerHeight/2)k=i});c.textContent='Page '+(k+1)+' / '+ps.length}});
+/* ---------- landing ---------- */
+document.querySelectorAll('.chips a').forEach(a=>a.onclick=()=>{$('#q').value=a.textContent;go()});
+$('#f').onsubmit=e=>{e.preventDefault();go()};
+async function go(){const name=$('#q').value.trim();if(!name)return;sn=0;$('#prog').textContent='';
+ try{await build(name)}catch(e){console.error(e);$('#bar').style.display='none';$('#prog').innerHTML=`<span class="err">Could not build “${esc(name)}”: ${esc(e.message)}. Try another spelling, or try again in a moment.</span>`}}
+if(location.hash.length>1){$('#q').value=decodeURIComponent(location.hash.slice(1));go()}
+</script></body></html>
